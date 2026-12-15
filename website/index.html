@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flags through color-blind eyes</title>
+<meta name="claude:search" content="A simple flag viewer showing every country's flag with normal vision and as seen with protanopia, deuteranopia and tritanopia, side by side. Step through the countries with the arrow buttons or arrow keys. A color-blindness flag simulator.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:24px max(4vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;width:100%;margin:0 auto 22px}
+h1{font-weight:700;font-size:clamp(28px,4.5vw,48px);line-height:1.05;margin:0;text-align:center;flex:1}
+button{width:52px;height:52px;flex:none;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-size:22px;cursor:pointer}
+button:focus-visible{outline:3px solid #e4002b;outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,24px);max-width:1240px;width:100%;margin:0 auto}
+figure{margin:0}
+img{width:100%;aspect-ratio:3/2;display:block;object-fit:contain}
+figcaption{margin-top:8px;font-weight:600;font-size:clamp(13px,1.6vw,17px)}
+@media(max-width:700px){body{justify-content:flex-start}.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button id="prev" aria-label="Previous country">&larr;</button>
+  <h1 id="name">&nbsp;</h1>
+  <button id="next" aria-label="Next country">&rarr;</button>
+</div>
+<div class="row">
+  <figure><img id="in" alt=""><figcaption>Normal</figcaption></figure>
+  <figure><img id="i0" alt=""><figcaption>Protanopia</figcaption></figure>
+  <figure><img id="i1" alt=""><figcaption>Deuteranopia</figcaption></figure>
+  <figure><img id="i2" alt=""><figcaption>Tritanopia</figcaption></figure>
+</div>
+<script>
+{
+const F = [{"c":"af","n":"Afghanistan","i":2},{"c":"al","n":"Albania","i":5},{"c":"dz","n":"Algeria","i":61},{"c":"as","n":"American Samoa","i":10},{"c":"ad","n":"Andorra","i":0},{"c":"ao","n":"Angola","i":7},{"c":"ai","n":"Anguilla","i":4},{"c":"aq","n":"Antarctica","i":8},{"c":"ag","n":"Antigua and Barbuda","i":3},{"c":"ar","n":"Argentina","i":9},{"c":"am","n":"Armenia","i":6},{"c":"aw","n":"Aruba","i":13},{"c":"au","n":"Australia","i":12},{"c":"at","n":"Austria","i":11},{"c":"az","n":"Azerbaijan","i":15},{"c":"bs","n":"Bahamas","i":31},{"c":"bh","n":"Bahrain","i":22},{"c":"bd","n":"Bangladesh","i":18},{"c":"bb","n":"Barbados","i":17},{"c":"by","n":"Belarus","i":35},{"c":"be","n":"Belgium","i":19},{"c":"bz","n":"Belize","i":36},{"c":"bj","n":"Benin","i":24},{"c":"bm","n":"Bermuda","i":26},{"c":"bt","n":"Bhutan","i":32},{"c":"bo","n":"Bolivia, Plurinational State of","i":28},{"c":"ba","n":"Bosnia and Herzegovina","i":16},{"c":"bw","n":"Botswana","i":34},{"c":"bv","n":"Bouvet Island","i":33},{"c":"br","n":"Brazil","i":30},{"c":"io","n":"British Indian Ocean Territory","i":110},{"c":"bn","n":"Brunei Darussalam","i":27},{"c":"bg","n":"Bulgaria","i":21},{"c":"bf","n":"Burkina Faso","i":20},{"c":"bi","n":"Burundi","i":23},{"c":"kh","n":"Cambodia","i":121},{"c":"cm","n":"Cameroon","i":46},{"c":"ca","n":"Canada","i":37},{"c":"cv","n":"Cape Verde","i":51},{"c":"bq","n":"Caribbean Netherlands","i":29},{"c":"ky","n":"Cayman Islands","i":128},{"c":"cf","n":"Central African Republic","i":40},{"c":"td","n":"Chad","i":219},{"c":"cl","n":"Chile","i":45},{"c":"cn","n":"China (People's Republic of China)","i":47},{"c":"cx","n":"Christmas Island","i":53},{"c":"cc","n":"Cocos (Keeling) Islands","i":38},{"c":"co","n":"Colombia","i":48},{"c":"km","n":"Comoros","i":123},{"c":"cd","n":"Congo, the Democratic Republic of the","i":39},{"c":"ck","n":"Cook Islands","i":44},{"c":"cr","n":"Costa Rica","i":49},{"c":"hr","n":"Croatia","i":102},{"c":"cu","n":"Cuba","i":50},{"c":"cw","n":"Curaçao","i":52},{"c":"cy","n":"Cyprus","i":54},{"c":"cz","n":"Czech Republic","i":55},{"c":"ci","n":"Côte d'Ivoire","i":43},{"c":"dk","n":"Denmark","i":58},{"c":"dj","n":"Djibouti","i":57},{"c":"dm","n":"Dominica","i":59},{"c":"do","n":"Dominican Republic","i":60},{"c":"ec","n":"Ecuador","i":62},{"c":"eg","n":"Egypt","i":64},{"c":"sv","n":"El Salvador","i":214},{"c":"gb-eng","n":"England","i":77},{"c":"gq","n":"Equatorial Guinea","i":92},{"c":"er","n":"Eritrea","i":66},{"c":"ee","n":"Estonia","i":63},{"c":"et","n":"Ethiopia","i":68},{"c":"eu","n":"Europe","i":69},{"c":"fk","n":"Falkland Islands (Malvinas)","i":72},{"c":"fo","n":"Faroe Islands","i":74},{"c":"fj","n":"Fiji","i":71},{"c":"fi","n":"Finland","i":70},{"c":"fr","n":"France","i":75},{"c":"gf","n":"French Guiana","i":84},{"c":"pf","n":"French Polynesia","i":179},{"c":"tf","n":"French Southern Territories","i":220},{"c":"ga","n":"Gabon","i":76},{"c":"gm","n":"Gambia","i":89},{"c":"ge","n":"Georgia","i":83},{"c":"de","n":"Germany","i":56},{"c":"gh","n":"Ghana","i":86},{"c":"gi","n":"Gibraltar","i":87},{"c":"gr","n":"Greece","i":93},{"c":"gl","n":"Greenland","i":88},{"c":"gd","n":"Grenada","i":82},{"c":"gp","n":"Guadeloupe","i":91},{"c":"gu","n":"Guam","i":96},{"c":"gt","n":"Guatemala","i":95},{"c":"gg","n":"Guernsey","i":85},{"c":"gn","n":"Guinea","i":90},{"c":"gw","n":"Guinea-Bissau","i":97},{"c":"gy","n":"Guyana","i":98},{"c":"ht","n":"Haiti","i":103},{"c":"hm","n":"Heard Island and McDonald Islands","i":100},{"c":"va","n":"Holy See (Vatican City State)","i":240},{"c":"hn","n":"Honduras","i":101},{"c":"hk","n":"Hong Kong","i":99},{"c":"hu","n":"Hungary","i":104},{"c":"is","n":"Iceland","i":113},{"c":"in","n":"India","i":109},{"c":"id","n":"Indonesia","i":105},{"c":"ir","n":"Iran, Islamic Republic of","i":112},{"c":"iq","n":"Iraq","i":111},{"c":"ie","n":"Ireland","i":106},{"c":"im","n":"Isle of Man","i":108},{"c":"il","n":"Israel","i":107},{"c":"it","n":"Italy","i":114},{"c":"jm","n":"Jamaica","i":116},{"c":"jp","n":"Japan","i":118},{"c":"je","n":"Jersey","i":115},{"c":"jo","n":"Jordan","i":117},{"c":"kz","n":"Kazakhstan","i":129},{"c":"ke","n":"Kenya","i":119},{"c":"sz","n":"Kingdom of Eswatini","i":217},{"c":"ki","n":"Kiribati","i":122},{"c":"kp","n":"Korea, Democratic People's Republic of","i":125},{"c":"kr","n":"Korea, Republic of","i":126},{"c":"xk","n":"Kosovo","i":249},{"c":"kw","n":"Kuwait","i":127},{"c":"kg","n":"Kyrgyzstan","i":120},{"c":"la","n":"Laos (Lao People's Democratic Republic)","i":130},{"c":"lv","n":"Latvia","i":139},{"c":"lb","n":"Lebanon","i":131},{"c":"ls","n":"Lesotho","i":136},{"c":"lr","n":"Liberia","i":135},{"c":"ly","n":"Libya","i":140},{"c":"li","n":"Liechtenstein","i":133},{"c":"lt","n":"Lithuania","i":137},{"c":"lu","n":"Luxembourg","i":138},{"c":"mo","n":"Macao","i":152},{"c":"mg","n":"Madagascar","i":146},{"c":"mw","n":"Malawi","i":160},{"c":"my","n":"Malaysia","i":162},{"c":"mv","n":"Maldives","i":159},{"c":"ml","n":"Mali","i":149},{"c":"mt","n":"Malta","i":157},{"c":"mh","n":"Marshall Islands","i":147},{"c":"mq","n":"Martinique","i":154},{"c":"mr","n":"Mauritania","i":155},{"c":"mu","n":"Mauritius","i":158},{"c":"yt","n":"Mayotte","i":251},{"c":"mx","n":"Mexico","i":161},{"c":"fm","n":"Micronesia, Federated States of","i":73},{"c":"md","n":"Moldova, Republic of","i":143},{"c":"mc","n":"Monaco","i":142},{"c":"mn","n":"Mongolia","i":151},{"c":"me","n":"Montenegro","i":144},{"c":"ms","n":"Montserrat","i":156},{"c":"ma","n":"Morocco","i":141},{"c":"mz","n":"Mozambique","i":163},{"c":"mm","n":"Myanmar","i":150},{"c":"na","n":"Namibia","i":164},{"c":"nr","n":"Nauru","i":173},{"c":"np","n":"Nepal","i":172},{"c":"nl","n":"Netherlands","i":170},{"c":"nc","n":"New Caledonia","i":165},{"c":"nz","n":"New Zealand","i":175},{"c":"ni","n":"Nicaragua","i":169},{"c":"ne","n":"Niger","i":166},{"c":"ng","n":"Nigeria","i":168},{"c":"nu","n":"Niue","i":174},{"c":"nf","n":"Norfolk Island","i":167},{"c":"mk","n":"North Macedonia","i":148},{"c":"gb-nir","n":"Northern Ireland","i":78},{"c":"mp","n":"Northern Mariana Islands","i":153},{"c":"no","n":"Norway","i":171},{"c":"om","n":"Oman","i":176},{"c":"pk","n":"Pakistan","i":182},{"c":"pw","n":"Palau","i":189},{"c":"ps","n":"Palestine","i":187},{"c":"pa","n":"Panama","i":177},{"c":"pg","n":"Papua New Guinea","i":180},{"c":"py","n":"Paraguay","i":190},{"c":"pe","n":"Peru","i":178},{"c":"ph","n":"Philippines","i":181},{"c":"pn","n":"Pitcairn","i":185},{"c":"pl","n":"Poland","i":183},{"c":"pt","n":"Portugal","i":188},{"c":"pr","n":"Puerto Rico","i":186},{"c":"qa","n":"Qatar","i":191},{"c":"tr","n":"Republic of Türkiye","i":229},{"c":"cg","n":"Republic of the Congo","i":41},{"c":"ro","n":"Romania","i":193},{"c":"ru","n":"Russian Federation","i":195},{"c":"rw","n":"Rwanda","i":196},{"c":"re","n":"Réunion","i":192},{"c":"bl","n":"Saint Barthélemy","i":25},{"c":"sh","n":"Saint Helena, Ascension and Tristan da Cunha","i":203},{"c":"kn","n":"Saint Kitts and Nevis","i":124},{"c":"lc","n":"Saint Lucia","i":132},{"c":"mf","n":"Saint Martin","i":145},{"c":"pm","n":"Saint Pierre and Miquelon","i":184},{"c":"vc","n":"Saint Vincent and the Grenadines","i":241},{"c":"ws","n":"Samoa","i":248},{"c":"sm","n":"San Marino","i":208},{"c":"st","n":"Sao Tome and Principe","i":213},{"c":"sa","n":"Saudi Arabia","i":197},{"c":"gb-sct","n":"Scotland","i":79},{"c":"sn","n":"Senegal","i":209},{"c":"rs","n":"Serbia","i":194},{"c":"sc","n":"Seychelles","i":199},{"c":"sl","n":"Sierra Leone","i":207},{"c":"sg","n":"Singapore","i":202},{"c":"sx","n":"Sint Maarten (Dutch part)","i":215},{"c":"sk","n":"Slovakia","i":206},{"c":"si","n":"Slovenia","i":204},{"c":"sb","n":"Solomon Islands","i":198},{"c":"so","n":"Somalia","i":210},{"c":"za","n":"South Africa","i":252},{"c":"gs","n":"South Georgia and the South Sandwich Islands","i":94},{"c":"ss","n":"South Sudan","i":212},{"c":"es","n":"Spain","i":67},{"c":"lk","n":"Sri Lanka","i":134},{"c":"sd","n":"Sudan","i":200},{"c":"sr","n":"Suriname","i":211},{"c":"sj","n":"Svalbard and Jan Mayen Islands","i":205},{"c":"se","n":"Sweden","i":201},{"c":"ch","n":"Switzerland","i":42},{"c":"sy","n":"Syrian Arab Republic","i":216},{"c":"tw","n":"Taiwan (Republic of China)","i":232},{"c":"tj","n":"Tajikistan","i":223},{"c":"tz","n":"Tanzania, United Republic of","i":233},{"c":"th","n":"Thailand","i":222},{"c":"tl","n":"Timor-Leste","i":225},{"c":"tg","n":"Togo","i":221},{"c":"tk","n":"Tokelau","i":224},{"c":"to","n":"Tonga","i":228},{"c":"tt","n":"Trinidad and Tobago","i":230},{"c":"tn","n":"Tunisia","i":227},{"c":"tm","n":"Turkmenistan","i":226},{"c":"tc","n":"Turks and Caicos Islands","i":218},{"c":"tv","n":"Tuvalu","i":231},{"c":"um","n":"US Minor Outlying Islands","i":236},{"c":"ug","n":"Uganda","i":235},{"c":"ua","n":"Ukraine","i":234},{"c":"ae","n":"United Arab Emirates","i":1},{"c":"gb","n":"United Kingdom","i":81},{"c":"us","n":"United States","i":237},{"c":"uy","n":"Uruguay","i":238},{"c":"uz","n":"Uzbekistan","i":239},{"c":"vu","n":"Vanuatu","i":246},{"c":"ve","n":"Venezuela, Bolivarian Republic of","i":242},{"c":"vn","n":"Vietnam","i":245},{"c":"vg","n":"Virgin Islands, British","i":243},{"c":"vi","n":"Virgin Islands, U.S.","i":244},{"c":"gb-wls","n":"Wales","i":80},{"c":"wf","n":"Wallis and Futuna Islands","i":247},{"c":"eh","n":"Western Sahara","i":65},{"c":"ye","n":"Yemen","i":250},{"c":"zm","n":"Zambia","i":253},{"c":"zw","n":"Zimbabwe","i":254},{"c":"ax","n":"Åland Islands","i":14}];
+const T = ["protanopia", "deuteranopia", "tritanopia"];
+const src = (f, k) => k < 0 ? "../data/processed/flags_png/" + f.c + ".png" : "../data/processed/simulated/" + T[k] + "/" + f.c + ".png";
+let cur = 0;
+function show(n) {
+  cur = (n + F.length) % F.length;
+  const f = F[cur];
+  document.getElementById("name").textContent = f.n;
+  const nimg = document.getElementById("in");
+  nimg.src = src(f, -1);
+  nimg.alt = f.n + " flag, normal vision";
+  T.forEach((t, k) => {
+    const img = document.getElementById("i" + k);
+    img.src = src(f, k);
+    img.alt = f.n + " flag, " + t;
+  });
+}
+document.getElementById("prev").onclick = () => show(cur - 1);
+document.getElementById("next").onclick = () => show(cur + 1);
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") show(cur - 1);
+  if (e.key === "ArrowRight") show(cur + 1);
+});
+show(0);
+}
+</script>
+</body>
+</html>
